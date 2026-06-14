@@ -1,412 +1,730 @@
-# **My AFK AI – Idle Progressive Game Framework**
+# My AFK AI – Idle Progressive Game Framework
+
+## Progress Tracker
+
+### UX/UI
+
+* Progress checklist panel (dev/debug only)
+* Visual completion indicators per system
+
+### Game Objects & Behaviour
+
+* Tracks implementation state of:
+
+  * Systems
+  * Config files
+  * UI modules
+
+### Dependencies
+
+* All systems reference tracker for validation
+
+### Scaling, Bonuses, Penalties & Effects
+
+* None (dev-only system)
 
 ---
 
-## **1\. Progress Tracker**
+## Core Design Principles
 
-* Directory Structure  
-* Configuration (JSON files)  
-* Core Systems (EventBus, ConfigManager, SaveManager)  
-* Game Logic (GameState, GameLoop)  
-* UI System (Vue components & panels)  
-* Assets & Styling  
-* Integration (index.html)  
-* Testing & Validation
+### UX/UI
 
----
+* No direct UI logic in systems
+* All UI is reactive to GameState
 
-## **2\. Core Design Principles**
+### Game Objects & Behaviour
 
-* System Separation  
-  * Technical Requirements  
-  * UI/UX  
-  * Game Logic & Behavior  
-  * Story & Content  
-* Object Standardization  
-  * codeName (internal)  
-  * displayName (UI)  
-* Scalability  
-  * Infinite scaling supported  
-  * All values configurable  
-* Progression Phases  
-  * Early Game (fast unlocks)  
-  * Mid Game (systems & synergy)  
-  * Late Game (optimization & prestige)  
-  * End Game (long-term scaling)
+* Strict separation:
+
+  * Config → static data
+  * Logic → calculations
+  * UI → rendering
+
+* Object Standardization:
+
+  * codeName (unique ID)
+  * displayName (UI only)
+
+### Dependencies
+
+* All systems depend on shared GameState
+
+### Scaling, Bonuses, Penalties & Effects
+
+* All values configurable via JSON
+* Infinite scaling supported via formulas
 
 ---
 
-## **3\. Game Theme & Content**
+## Game Theme & Content
 
-* Setting  
-  * Time & Space universe  
-  * Planets & Asteroids  
-* Resources  
-  * Primary: Time Shards  
-  * 12 total resources  
-* Materials  
-  * Copper, Iron, Gold, Diamond  
-  * Platinum, Vibranium, Unobtainium
+### UX/UI
 
----
+* Visual theming tied to progression phase
+* Unlock-based visual transitions
 
-## **4\. Technical Requirements**
+### Game Objects & Behaviour
 
-* Architecture  
-  * Client-side SPA  
-  * No server dependencies  
-* Framework  
-  * Vue 3 (CDN)  
-  * shadcn-vue  
-  * animate.css  
-* Structure  
-  * Config / Logic / UI separation  
-  * No inline CSS or JS  
-* State  
-  * Central GameState  
-  * localStorage persistence
+* Resources
+* Generators
+* Materials
+
+### Dependencies
+
+* Content drives unlocks and progression
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Higher-tier materials apply stronger modifiers
+* Rare resources unlock exponential bonuses
 
 ---
 
-## **5\. UI / UX Design**
+## Technical Requirements
 
-* Layout  
-  * Left vertical tabs (icons only)  
-  * Responsive, mobile-first (max width 640px)  
-  * Top resource bar (primary \+ secondary highlighted)  
-  * Tooltips Modal with info on click/tap hold for 3 seconds  
-  * Locked tabs are visible but disabled (greyed \+ lock icon)  
-  *   
-* Interaction  
-  * Purchase multipliers: 2 dropdowns to select the base \+ multi: eg. 1 \* 1 , 10 \* 1M (for 1 million) , 100 \* 1B (1B for 1 Billion) allowing an ever expanding amount of purchase multipliers.  
-  * Selected multiplier is highlighted  
-  * Disabled if insufficient resources  
-  * “Max” shows estimated purchases preview  
-* Dashboards  
-  * Stats overview  
-  * PPS breakdown  
-* Unlock & Discovery  
-  * Progressive tab unlocks  
-  * Hidden content reveal  
-  * Next unlock indicators  
-* Advanced Stats  
-  * PPS breakdown  
-  * Multipliers list  
-  * Lifetime stats  
-* UX Safeguards  
-  * Clear PPS breakdown ("why is value increasing")  
-  * Highlight best upgrades  
-  * Dead-end detection warnings
+### UX/UI
+
+* Mobile-first layout
+* Max width 640px
+* No horizontal scrolling
+
+### Game Objects & Behaviour
+
+* SPA architecture
+* Central GameState
+
+### Dependencies
+
+* Vue UI bound to GameState
+* No direct DOM manipulation
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Performance scaling via batching and caching
 
 ---
 
-## **6\. Core Gameplay Loop**
+## UI / UX Design
 
-* Active Play  
-  * Click generates resource  
-  * Click \= 1% PPS  
-* Passive Play  
-  * Generators produce per second  
-* Core Formula  
-  * PPS \= Σ(upgrades × qty × bonuses)  
-* Feedback Systems  
-  * Floating numbers  
-  * Visual pulses  
-  * Milestone effects  
-* Synergy Systems  
-  * Generator interactions  
-  * Cross-resource multipliers  
-  * Character \+ item synergy  
-* Anti-Stall Systems  
-  * Minimum progress guarantees  
-  * Catch-up mechanics  
-  * Slowdown boosts  
-* Early Game Acceleration  
-  * First generator \< 30s  
-  * First upgrade \< 2 min
+### UX/UI
+
+#### Layout
+
+* Top resource bar (persistent)
+* Left vertical tab bar (icons only)
+* Single active content panel
+
+#### Interaction
+
+* Purchase multipliers:
+
+  * 1 / 10 / 100 / MAX
+* Highlight selected multiplier
+* Disable unavailable actions
+
+#### Feedback Rules
+
+* Every purchase:
+
+  * Resource animation
+  * Delta display
+* Every unlock:
+
+  * Pulse animation
+  * Notification
+* PPS changes:
+
+  * Trigger breakdown update
+
+#### Tooltips
+
+* Tap = open
+* Tap outside = close
+* Optional hold = 500ms
+
+### Game Objects & Behaviour
+
+* UI components are stateless
+* Driven entirely by GameState
+
+### Dependencies
+
+* Reads:
+
+  * resources
+  * generators
+  * modifiers
+  * unlocks
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Highlight most efficient upgrades
+* Detect stagnation and suggest actions
 
 ---
 
-## **7\. Economy Model (Critical System)**
+## Core Gameplay Loop
 
-* Growth Curves  
-  * Early: Linear  
-  * Mid: Exponential  
-  * Late: Logarithmic / soft caps  
-* Balancing Targets  
-  * Time-to-upgrade benchmarks  
-  * Prestige cycle duration targets  
-* Inflation Control  
-  * Hard caps  
-  * Soft caps  
+### UX/UI
+
+* Real-time feedback
+* Visible PPS growth indicators
+
+### Game Objects & Behaviour
+
+* Click → resource gain
+* Generators → passive PPS
+* Tick-based updates
+
+### Dependencies
+
+* Uses Modifier System
+* Uses Formula Engine
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Early: rapid gains
+* Mid: synergy-based growth
+* Late: diminishing returns
+
+---
+
+## Economy Model
+
+### UX/UI
+
+* Display progression speed clearly
+* Show next milestone
+
+### Game Objects & Behaviour
+
+* Growth curves:
+
+  * Linear → Exponential → Logarithmic
+
+### Dependencies
+
+* Driven by generators, upgrades, prestige
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Inflation controls:
+
+  * Soft caps
+  * Hard caps
   * Diminishing returns
 
 ---
 
-## **8\. Tick System & Game Loop**
+## Tick System & Game Loop
 
-* Tick Definition  
-  * Visual: 60 FPS  
-  * Logic: 1 tick/sec (configurable)  
-* Delta Time Handling  
-* Offline Simulation Rules  
-* Event Queue Processing Order
+### UX/UI
 
----
+* Smooth updates (no stutter)
+* No visible tick delay
 
-## **9\. Resources System**
+### Game Objects & Behaviour
 
-* Structure  
-  * 12 resources  
-* Properties  
-  * codeName  
-  * displayName  
-  * quantity  
-  * PPS  
-* Scaling  
-  * Value \= Base × (Increment × Index)
+* Logic tick: 1/sec
+* Render: 60 FPS
+* Offline simulation
 
----
+### Dependencies
 
-## **10\. Generators System**
+* Event queue
+* Modifier cache
 
-* Structure  
-  * Primary generator  
-  * Multi-resource output  
-* Properties  
-  * quantityPurchased  
-  * PPS  
-  * totalSpend  
-* Mechanics  
-  * Cost scaling  
-  * Multi-output  
-* UI  
-  * Cards \+ modal  
-* Cost Scaling Model  
-  * Exponential scaling  
-  * Each generator should be purchasable after achieving a target number of purchased on all previous generators & currency they generate .  
-  *   
-  * 
+### Scaling, Bonuses, Penalties & Effects
+
+* Offline gains capped
+* Tick batching for performance
 
 ---
 
-## **11\. Items & Inventory**
+## Resources System
 
-* Inventory  
-  * Item storage  
-* Types  
-  * Equipable  
-  * Consumable  
-  * Ingredient  
-* Equipment  
-  * Slot-based  
-  * Character-bound
+### UX/UI
 
----
+* Top bar display
+* Formatted values (K, M, B)
 
-## **12\. Character System**
+### Game Objects & Behaviour
 
-* Properties  
-  * Bonuses  
-  * Equipment slots  
-* Mechanics  
-  * Active limit  
-  * Unlock slots
+* Properties:
 
----
+  * quantity
+  * PPS
 
-## **13\. Modifier System (Core Engine)**
+### Dependencies
 
-* Types  
-  * Additive  
-  * Multiplicative  
-* Rules  
-  * Priority order  
-  * Source tagging (upgrade, item, event)  
-* Constraints  
-  * Caps  
-  * Diminishing returns
+* Generated by generators
+* Modified by upgrades
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Value scaling:
+
+  * Base × Growth
+* Global and local modifiers applied
 
 ---
 
-## **14\. Dependency Graph**
+## Generators System
 
-* Generators → Resources  
-* Resources → Upgrades  
-* Upgrades → Multipliers  
-* Characters → Modifiers  
-* Rules  
-  * No circular dependencies  
-  * Deterministic execution order
+### UX/UI
 
----
+* Card layout
+* Buy buttons + multiplier
+* Efficiency indicator
 
-## **15\. Drop & Loot System**
+### Game Objects & Behaviour
 
-* Drops  
-  * JSON-defined  
-* Formula  
-  * dropRate \= log(GeneratorTotalPurchases) / 10  
-* Modifiers  
-  * Character boosts
+* Base output
 
----
+* Cost scaling:
 
-## **16\. Prestige System**
+  * BaseCost × (GrowthRate ^ quantity)
 
-* Formula  
-  * Prestige \= log(total resource)  
-* Tiers  
-  * Tier 1 (reset resources)  
-  * Tier 2 (reset items)  
-  * Tier 3 (reset artifacts)  
-* Structure  
-  * Expandable  
-  * Configurable
+* Unlock rules:
+
+  * Resource threshold
+  * Previous generator count
+
+### Dependencies
+
+* Produces resources
+* Affected by modifiers
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Exponential cost scaling
+* Soft caps increase growth rate
+* Efficiency decreases over time
 
 ---
 
-## **17\. Achievement System**
+## Items & Inventory
 
-* Structure  
-  * 10 achievements  
-* Rewards  
-  * Items  
-  * Resources
+### UX/UI
 
----
+* Inventory grid
+* Equip/unequip actions
 
-## **18\. Upgrade System**
+### Game Objects & Behaviour
 
-* Structure  
-  * Categories (Generators, Global, Characters)  
-* Types  
-  * Flat bonuses  
-  * Multipliers  
-  * Unlocks  
-  * Conditional  
-* Scaling  
-  * One-time  
-  * Repeatable  
-* Visibility  
-  * Hidden until unlocked
+* Types:
 
----
+  * Equipable
+  * Consumable
+  * Ingredient
 
-## **19\. Events System**
+### Dependencies
 
-* Random Events  
-  * Timed spawns  
-* Types  
-  * Instant rewards  
-  * Temporary boosts  
-* Scaling  
-  * Progress-based  
-  * Rarity tiers
+* Affects modifier system
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Items provide additive/multiplicative bonuses
+* Rare items provide unique effects
 
 ---
 
-## **20\. Artifact System**
+## Character System
 
-* Acquisition  
-  * Generator drops  
-  * Event rewards  
-* Effects  
-  * Permanent bonuses  
-  * Unique modifiers  
-* Rarity  
-  * Tiered system
+### UX/UI
 
----
+* Character panel
+* Equipment slots
 
-## **21\. Save System**
+### Game Objects & Behaviour
 
-* Storage  
-  * localStorage  
-* Auto Save  
-  * 10s interval  
-  * 5 min rolling saves  
-* Features  
-  * Import/export  
-  * Save history  
-* Offline Progression  
-  * Time-based calculation  
-  * Cap limits  
-  * Return summary
+* Bonuses
+* Active limits
+
+### Dependencies
+
+* Uses items
+* Affects modifiers
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Unlock additional slots
+* Scaling bonuses per level
 
 ---
 
-## **22\. Save Versioning (Critical)**
+## Modifier System
 
-* version field  
-* Migration functions  
-* Backward compatibility rules
+### UX/UI
 
----
+* Display active modifiers list
 
-## **23\. Data Schema Definitions**
+### Game Objects & Behaviour
 
-/config schemas
+* Types:
 
-* resources.json  
-* generators.json  
-* upgrades.json  
-* items.json  
-* events.json
+  * Additive
+  * Multiplicative
 
-Each includes:
+* Stacking Rules:
 
-* Required fields  
-* Validation rules  
-* Default values
+  * Base value
+  * Additive modifiers
+  * Multiplicative modifiers
+  * Caps applied
 
----
+### Dependencies
 
-## **24\. Dev Tools (Required)**
+* Used by all systems
 
-* Debug panel  
-* Resource injection  
-* Speed multiplier  
-* Manual event triggers
+### Scaling, Bonuses, Penalties & Effects
 
----
+* Diminishing returns
+* Priority tiers:
 
-## **25\. Content Pipeline**
-
-* Add new generator workflow  
-* Add new resource workflow  
-* Balancing checklist  
-* Testing checklist
+  * Local
+  * Global
 
 ---
 
-## **26\. Performance Constraints**
+## Formula Engine
 
-* Max calculations per tick  
-* Batch processing  
-* Lazy UI rendering
+### UX/UI
 
----
+* Expose breakdown for debugging
 
-## **27\. Architecture & File Structure**
+### Game Objects & Behaviour
 
-* index.html  
-* /css  
-* /js (core, game, ui)  
-* /config (JSON files)  
-* /assets
+* Central calculation system
+* No direct math outside engine
 
----
+### Dependencies
 
-## **28\. Validation & Success Criteria**
+* Modifier system
+* Game state
 
-* Gameplay functions correctly  
-* Systems scale predictably  
-* Save/load stable  
-* UI responsive  
-* Config-driven behavior works  
-* No build tools required
+### Scaling, Bonuses, Penalties & Effects
+
+* Enforces consistent scaling rules
 
 ---
 
-   
+## Dependency Graph
+
+### UX/UI
+
+* Not exposed (debug only)
+
+### Game Objects & Behaviour
+
+* One-directional flow:
+
+  * Generators → Resources → Upgrades → Modifiers
+
+### Dependencies
+
+* No circular logic allowed
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Ensures deterministic outcomes
+
+---
+
+## Drop & Loot System
+
+### UX/UI
+
+* Drop animations
+* Loot notifications
+
+### Game Objects & Behaviour
+
+* JSON-defined drop tables
+
+### Dependencies
+
+* Generator activity
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Log-based drop scaling
+* Boosted by modifiers
+
+---
+
+## Prestige System
+
+### UX/UI
+
+* Reset confirmation modal
+* Gain preview
+
+### Game Objects & Behaviour
+
+* Multi-tier resets
+
+### Dependencies
+
+* Total resource accumulation
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Permanent multipliers
+* Reset penalties
+
+---
+
+## Achievement System
+
+### UX/UI
+
+* Achievement panel
+* Unlock notifications
+
+### Game Objects & Behaviour
+
+* Milestone tracking
+
+### Dependencies
+
+* All systems
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Rewards boost progression
+
+---
+
+## Upgrade System
+
+### UX/UI
+
+* Upgrade list
+* Highlight best upgrades
+
+### Game Objects & Behaviour
+
+* Types:
+
+  * Flat
+  * Multipliers
+  * Unlocks
+
+### Dependencies
+
+* Resources
+* Generators
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Efficiency-based recommendations
+
+---
+
+## Events System
+
+### UX/UI
+
+* Timed popups
+
+### Game Objects & Behaviour
+
+* Random events
+* Temporary effects
+
+### Dependencies
+
+* Game progression
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Rarity tiers
+* Time-limited bonuses
+
+---
+
+## Artifact System
+
+### UX/UI
+
+* Artifact collection display
+
+### Game Objects & Behaviour
+
+* Permanent modifiers
+
+### Dependencies
+
+* Drops and events
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Tier-based strength scaling
+
+---
+
+## Save System
+
+### UX/UI
+
+* Save/load indicators
+
+### Game Objects & Behaviour
+
+* localStorage persistence
+
+### Dependencies
+
+* GameState
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Offline progression calculation
+
+---
+
+## Save Versioning
+
+### UX/UI
+
+* Not visible
+
+### Game Objects & Behaviour
+
+* Version tracking
+* Migration logic
+
+### Dependencies
+
+* Save system
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Ensures compatibility across updates
+
+---
+
+## Data Schema Definitions
+
+### UX/UI
+
+* Not exposed
+
+### Game Objects & Behaviour
+
+* Strict JSON schemas
+
+### Dependencies
+
+* All systems
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Enables safe scaling via config
+
+---
+
+## Dev Tools
+
+### UX/UI
+
+* Debug panel
+
+### Game Objects & Behaviour
+
+* Resource injection
+* Speed control
+
+### Dependencies
+
+* GameState
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Used for balancing only
+
+---
+
+## Performance Constraints
+
+### UX/UI
+
+* No frame drops
+
+### Game Objects & Behaviour
+
+* Cached calculations
+* Batched updates
+
+### Dependencies
+
+* Tick system
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Limits active computations
+
+---
+
+## Architecture & File Structure
+
+### UX/UI
+
+* Component-based structure
+
+### Game Objects & Behaviour
+
+* /core
+* /game
+* /ui
+* /config
+
+### Dependencies
+
+* Modular system design
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Supports expansion
+
+---
+
+## Validation & Success Criteria
+
+### UX/UI
+
+* Smooth interaction
+
+### Game Objects & Behaviour
+
+* Systems function correctly
+
+### Dependencies
+
+* All systems validated
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Stable long-term progression
+
+---
+
+## Numeric Rules (Global)
+
+### UX/UI
+
+* Formatted numbers (K, M, B)
+
+### Game Objects & Behaviour
+
+* Float-based calculations
+
+### Dependencies
+
+* Used globally
+
+### Scaling, Bonuses, Penalties & Effects
+
+* Consistent rounding rules
+* Prevents drift and instability
